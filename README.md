@@ -52,4 +52,8 @@ Edit `src/template.html` for HTML/CSS, `src/points-core.js` for parsing and aggr
 
 ## Hosting
 
-Serve the repository root with any static hosting service. The entry point is `index.html`; no server code or build command is required for deployment. The same file can also be downloaded and opened locally.
+On **Vercel**, import the repository using its root directory. The committed `vercel.json` selects the **Other** framework, runs `node scripts/build.cjs --deploy`, and publishes `dist`. It skips dependency installation because this build uses only Node.js built-ins. Development dependencies such as `jsdom` are needed for tests, not deployment.
+
+The deployment build generates `index.html` and `dist/index.html`. Only `dist` is published, keeping source files, tests, and development files outside the served directory. Run the same deployment command locally to prepare the static output for another host.
+
+For any static hosting service, upload the generated `index.html` or serve the contents of `dist`. No server code is required. The same standalone HTML file can also be downloaded and opened locally.

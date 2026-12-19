@@ -20,4 +20,10 @@ if(process.argv.includes('--check')){
 }else{
   fs.writeFileSync(output,html,'utf8');
   console.log('Built index.html.');
+  if(process.argv.includes('--deploy')){
+    const directory=path.join(project,'dist');
+    fs.mkdirSync(directory,{recursive:true});
+    fs.writeFileSync(path.join(directory,'index.html'),html,'utf8');
+    console.log('Built dist/index.html for static hosting.');
+  }
 }
