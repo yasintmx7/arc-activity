@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+
+const project=path.resolve(__dirname,'..');
+const source=name=>fs.readFileSync(path.join(project,'src',name),'utf8').replace(/\r\n/g,'\n');
+let html=source('template.html');
+for(const [marker,file] of [['/* POINTS_CORE */','points-core.js'],['/* DASHBOARD_APP */','app.js']]){
+  if(html.split(marker).length!==2)throw new Error(`Expected exactly one ${marker} marker in src/template.html.`);
+  const javascript=source(file);
+  if(/<\/script\s*>/i.test(javascript))throw new Error(`${file} contains a closing script tag, which cannot be embedded safely.`);
+  html=html.replace(marker,()=>javascript);
+}
+const output=path.join(project,'index.html');
+if(process.argv.includes('--check')){
+  if(!fs.existsSync(output)||fs.readFileSync(output,'utf8')!==html){
+    console.error('index.html is out of date. Run npm run build and commit the generated file.');
+    process.exitCode=1;
+  }else console.log('index.html matches the source files.');
+}else{
+  fs.writeFileSync(output,html,'utf8');
+  console.log('Built index.html.');
+}

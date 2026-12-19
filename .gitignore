@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+my-arc-activity-report.html
+arc-activity-history.csv
+arc-activity-chart.svg
