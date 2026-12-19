@@ -346,6 +346,7 @@ function chartPeriods(buckets,summary,period,core){
  return periods;
 }
 function nice(value){const p=Math.pow(10,Math.floor(Math.log10(value||1))),f=value/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p;}
+function hueColor(hue,paper){const h=((hue%360)+360)%360/60,s=paper?.48:.57,l=paper?.43:.71,c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h%2-1)),m=l-c/2,rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];return '#'+rgb.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');}
 function render(options){
  const settings=options||{},core=root.PointsCore;if(!core||typeof core.summarize!=='function')throw new Error('PointsCore must be loaded before ArcShare.');
  const entries=Array.isArray(settings.entries)?settings.entries:[],summary=core.summarize(entries),period=['month','week','day'].includes(settings.period)?settings.period:'month',metric=settings.metric==='count'?'count':'points',style=settings.style==='total'?'total':'stacked';
@@ -355,7 +356,7 @@ function render(options){
  const headline=limit(plain(settings.headline||'My Arc activity').replace(/\s+/g,' ').trim()||'My Arc activity',64),handle=limit(plain(settings.handle).replace(/\s+/g,' ').trim(),48),filter=limit(plain(settings.filterLabel).replace(/\s+/g,' ').trim(),110),getCount=name=>summary.byCategory[name]?summary.byCategory[name].count:0;
  const stats=[{key:'posts',label:'Posts',value:getCount('Posts')},{key:'replies',label:'Replies',value:getCount('Comments')},{key:'events',label:'Events attended',value:getCount('Event attendance')+getCount('In-person events')},{key:'clubs',label:'Clubs joined',value:getCount('Clubs joined')},{key:'dailyActiveDays',label:'Daily active days',value:summary.dailyActiveDays,note:'Distinct Daily Active dates'}];
  const allNames=summary.categories.slice().sort((a,b)=>Math.abs(b[metric])-Math.abs(a[metric])||a.category.localeCompare(b.category)).map(c=>c.category);
- const categoryColor=name=>{const i=allNames.indexOf(name);return i<colors.palette.length?colors.palette[i]:`hsl(${(i*137.508+170)%360},${settings.theme==='paper'?48:57}%,${settings.theme==='paper'?43:71}%)`;};
+ const categoryColor=name=>{const i=allNames.indexOf(name);return i<colors.palette.length?colors.palette[i]:hueColor(i*137.508+170,settings.theme==='paper');};
  const groups=style==='total'?[{name:metric==='points'?'Total points':'Total activities',cats:allNames,color:colors.accent}]:allNames.map(name=>({name,cats:[name],color:categoryColor(name)}));
  const values=periods.map(p=>groups.map(g=>g.cats.reduce((sum,name)=>sum+(p.categories[name]?.[metric]||0),0)));
  let maximum=0,minimum=0;values.forEach(v=>{maximum=Math.max(maximum,style==='total'?v[0]:v.reduce((s,n)=>s+Math.max(0,n),0));minimum=Math.min(minimum,style==='total'?v[0]:v.reduce((s,n)=>s+Math.min(0,n),0));});
@@ -399,7 +400,6 @@ function render(options){
 }
 const api={render};root.ArcShare=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
-
 
 </script>
 <script>
