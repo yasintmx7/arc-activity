@@ -6,6 +6,17 @@ function entry(activity='Publish a Post',date='Dec 19th, 2026',points='+10',coun
   return `${activity}\nx${count}\n${date} · ${title}\n${points}`;
 }
 function pick(e){const {id,line,duplicateOf,...rest}=e;return rest;}
+test('daily check-in days and all activity days count distinct dates rather than records or xN',()=>{
+  const p=C.parseHistory([
+    entry('Daily Active','Dec 19th, 2026','+1'),
+    entry('Daily Active','Dec 19th, 2026','+1'),
+    entry('Daily Active','Dec 20th, 2026','+1',4),
+    entry('Publish a Post','Dec 21st, 2026','+30',3),
+    entry('Event Registration','Dec 22nd, 2026','+0')
+  ].join('\n'));
+  const s=C.summarize(p.entries);
+  assert.equal(s.dailyActiveDays,2);assert.equal(s.activeDays,4);assert.equal(s.count,10);
+});
 test('xN counts activities independently and zero/negative points remain visible',()=>{
   const p=C.parseHistory([entry('Publish a Post','Dec 19th, 2026','+10',3),entry('Event Registration','Dec 19th, 2026','-\n0',2),entry('Adjustment','Dec 18th, 2026','−\n15',1)].join('\n'));
   const s=C.summarize(p.entries);

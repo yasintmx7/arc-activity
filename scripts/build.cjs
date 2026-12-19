@@ -5,7 +5,11 @@ const path=require('node:path');
 const project=path.resolve(__dirname,'..');
 const source=name=>fs.readFileSync(path.join(project,'src',name),'utf8').replace(/\r\n/g,'\n');
 let html=source('template.html');
-for(const [marker,file] of [['/* POINTS_CORE */','points-core.js'],['/* DASHBOARD_APP */','app.js']]){
+const brandMarker='/* ARC_BRAND_IMAGE */';
+if(html.split(brandMarker).length!==2)throw new Error('Expected exactly one Arc brand image marker.');
+const brandImage='data:image/png;base64,'+fs.readFileSync(path.join(project,'assets','arc-logo.png')).toString('base64');
+html=html.replace(brandMarker,()=>`globalThis.ArcBrandImage=${JSON.stringify(brandImage)};`);
+for(const [marker,file] of [['/* POINTS_CORE */','points-core.js'],['/* SHARE_CARD */','share-card.js'],['/* DASHBOARD_APP */','app.js']]){
   if(html.split(marker).length!==2)throw new Error(`Expected exactly one ${marker} marker in src/template.html.`);
   const javascript=source(file);
   if(/<\/script\s*>/i.test(javascript))throw new Error(`${file} contains a closing script tag, which cannot be embedded safely.`);

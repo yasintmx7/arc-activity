@@ -183,17 +183,18 @@
     return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);
   }
   function summarize(entries){
-    const s={points:0,count:0,entryCount:entries.length,zeroPointEntries:0,earned:0,deducted:0,activeDays:0,from:null,to:null,categories:[],byCategory:Object.create(null)};
-    const days=new Set();
+    const s={points:0,count:0,entryCount:entries.length,zeroPointEntries:0,earned:0,deducted:0,activeDays:0,dailyActiveDays:0,from:null,to:null,categories:[],byCategory:Object.create(null)};
+    const days=new Set(),dailyDays=new Set();
     for(const e of entries){
       s.points+=e.points;s.count+=e.count;
       if(e.points===0)s.zeroPointEntries++;
       if(e.points>0)s.earned+=e.points;else s.deducted-=e.points;
       days.add(e.date);if(!s.from||e.date<s.from)s.from=e.date;if(!s.to||e.date>s.to)s.to=e.date;
+      if(e.category==='Daily activity')dailyDays.add(e.date);
       const c=s.byCategory[e.category]||(s.byCategory[e.category]={category:e.category,points:0,count:0,entryCount:0});
       c.points+=e.points;c.count+=e.count;c.entryCount++;
     }
-    s.activeDays=days.size;s.categories=Object.values(s.byCategory).sort((a,b)=>categorySort(a.category,b.category));
+    s.activeDays=days.size;s.dailyActiveDays=dailyDays.size;s.categories=Object.values(s.byCategory).sort((a,b)=>categorySort(a.category,b.category));
     return s;
   }
   function periodKey(date,period){

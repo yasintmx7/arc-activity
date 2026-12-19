@@ -138,3 +138,56 @@ test('optional private fixture imports without embedding personal data in this t
  assert.equal(actual.length,expected.entries.length);assert.equal(m.w.PointsCore.summarize(actual).points,m.w.PointsCore.summarize(expected.entries).points);
  assert.deepEqual(m.errors,[]);
 });
+function openShare(m){
+ assert.ok(m.$('share-png'),'Share PNG action is present');
+ assert.equal(m.$('share-png').disabled,false,'Share action is enabled for matching history');
+ m.$('share-png').click();assert.equal(m.$('share-dialog').open,true);
+ const svg=m.$('share-preview').querySelector('svg');assert.ok(svg,'A local SVG preview is rendered');return svg;
+}
+function shareStat(m,name){const stat=m.$('share-preview').querySelector(`[data-stat="${name}"]`);assert.ok(stat,'Share preview stat '+name);return Number(stat.getAttribute('data-value'));}
+function sharePoints(m){return [...m.$('share-preview').querySelectorAll('[data-period]')].reduce((total,bar)=>total+Number(bar.getAttribute('data-points')),0);}
+const shareRecords=[record('Daily Active','2026-12-19',1,1,'First daily record'),record('Daily Active','2026-12-19',1,1,'Another daily record'),record('Publish a Post','2026-12-19',30,3,'Three posts'),record('Comment / Reply','2026-12-20',10,2,'Two replies'),record('Event Registration','2026-12-20',0,1,'Registration')].join('\n');
+test('Share PNG preview counts distinct daily check-in dates and xN stats from filtered history',t=>{
+ const m=mount(t);importText(m,shareRecords);const svg=openShare(m);
+ assert.equal(sharePoints(m),42);assert.equal(shareStat(m,'activeDays'),2);assert.equal(shareStat(m,'dailyActiveDays'),1);assert.equal(shareStat(m,'posts'),3);assert.equal(shareStat(m,'replies'),2);
+ assert.equal(shareStat(m,'events'),0);assert.equal(shareStat(m,'clubs'),0);
+ assert.match(svg.textContent,/Daily active days/i);
+ const box=svg.getAttribute('viewBox').split(/\s+/).map(Number);assert.equal(box[2],1600);assert.ok(box[3]>=900);assert.equal(Number(svg.getAttribute('height')),box[3]);
+
+ assert.deepEqual(m.errors,[]);
+});
+test('Share PNG snapshots dates and category filters, independent of log-only search',t=>{
+ const m=mount(t);importText(m,shareRecords);change(m,'from','2026-12-20');change(m,'to','2026-12-20');input(m,'search','does not match any title');openShare(m);
+ assert.equal(sharePoints(m),10);assert.equal(shareStat(m,'activeDays'),1);assert.equal(shareStat(m,'dailyActiveDays'),0);assert.equal(shareStat(m,'posts'),0);assert.equal(shareStat(m,'replies'),2);
+ click(m,'[data-close="share-dialog"]');m.$('reset').click();change(m,'category','Posts');openShare(m);
+ assert.equal(sharePoints(m),30);assert.equal(shareStat(m,'activeDays'),1);assert.equal(shareStat(m,'posts'),3);assert.equal(shareStat(m,'replies'),0);assert.equal(shareStat(m,'dailyActiveDays'),0);assert.match(m.$('share-preview').textContent,/Posts/);
+ assert.deepEqual(m.errors,[]);
+});
+test('Share PNG headline and handle stay escaped text inside the preview SVG',t=>{
+ const m=mount(t);importText(m,shareRecords);openShare(m);
+ input(m,'share-headline','<img src=x onerror="pwned=1"> & progress');
+ input(m,'share-handle','<script>pwned=2</script> & @me');
+ const preview=m.$('share-preview');assert.equal(preview.querySelectorAll('img,script,foreignObject,iframe').length,0);
+ assert.match(preview.textContent,/<img src=x/);assert.match(preview.textContent,/<script>pwned=2<\/script>/);assert.match(preview.textContent,/& @me/);assert.equal(m.w.pwned,undefined);
+ assert.deepEqual(m.errors,[]);
+});
+test('Midnight and Paper card themes are independent of the dashboard theme',t=>{
+ const m=mount(t);importText(m,shareRecords);openShare(m);
+ const dashboardTheme=m.d.documentElement.dataset.theme;
+ assert.equal(m.d.querySelector('[data-share-theme="midnight"]').getAttribute('aria-pressed'),'true');
+ const midnight=m.$('share-preview').innerHTML;click(m,'[data-share-theme="paper"]');
+ assert.equal(m.d.querySelector('[data-share-theme="paper"]').getAttribute('aria-pressed'),'true');assert.equal(m.d.querySelector('[data-share-theme="midnight"]').getAttribute('aria-pressed'),'false');
+ assert.equal(m.d.documentElement.dataset.theme,dashboardTheme);const paper=m.$('share-preview').innerHTML;assert.notEqual(paper,midnight);
+ click(m,'[data-close="share-dialog"]');m.$('theme').click();assert.notEqual(m.d.documentElement.dataset.theme,dashboardTheme);openShare(m);
+ assert.equal(m.d.querySelector('[data-share-theme="paper"]').getAttribute('aria-pressed'),'true');assert.equal(m.$('share-preview').innerHTML,paper);assert.equal(shareStat(m,'dailyActiveDays'),1);
+ assert.deepEqual(m.errors,[]);
+});
+test('empty dashboard filters disable Share PNG until filters match records again',t=>{
+ const m=mount(t);importText(m,shareRecords);change(m,'from','2027-01-01');assert.equal(m.snapshot().filtered.length,0);assert.equal(m.$('share-png').disabled,true);
+ m.$('reset').click();assert.equal(m.$('share-png').disabled,false);openShare(m);assert.equal(shareStat(m,'dailyActiveDays'),1);
+});
+test('optional private fixture share card distinguishes 156 daily check-in dates from 165 activity dates', {skip:!process.env.POINTS_FIXTURE},t=>{
+ const m=mount(t);importText(m,fs.readFileSync(process.env.POINTS_FIXTURE,'utf8'));openShare(m);
+ assert.equal(sharePoints(m),4148);assert.equal(shareStat(m,'activeDays'),165);assert.equal(shareStat(m,'dailyActiveDays'),156);assert.equal(shareStat(m,'posts'),78);assert.equal(shareStat(m,'replies'),122);assert.equal(shareStat(m,'events'),21);assert.equal(shareStat(m,'clubs'),5);
+ assert.deepEqual(m.errors,[]);
+});

@@ -15,15 +15,19 @@ Open **index.html** in a modern browser. No installation, account, API key, or i
 ## What you can see
 
 - Total recorded points; posts published, events attended, and clubs joined.
-- Comments, videos, reading, event registrations, and days with activity.
+- Comments, videos, reading, event registrations, daily active days, and days with any activity.
 - Charts by month, week, or day, with separate categories and points/activity-count views.
 - Date and category filters, period totals, searchable history, sorting, and pagination.
-- CSV history export, SVG chart download, and a self-contained HTML report with your imported history.
+- CSV history export, a PNG/SVG chart photo for sharing, and a self-contained HTML report with your imported history.
 - Responsive layouts and light/dark themes.
+
+**Save chart photo** opens a preview using your current dates, activity filter, and chart view. Choose **Midnight** or **Paper**, edit the title, optionally add your name or @handle, then download a sharp 3200-pixel-wide PNG or a vector SVG. Image height adapts to include the full category summary. The photo style is independent of the dashboard theme. History search affects CSV exports; it does not change the chart photo.
 
 ## How the numbers work
 
 Points come directly from the export. An `x3` record counts as three activities; its listed point value is already the record total and is not multiplied again. Zero-point actions and deductions are retained. Event registrations, online attendance, in-person attendance, club joins, and onboarding remain distinct.
+
+**Daily active days** counts distinct dates with a **Daily Active** record. **Days with activity** counts distinct dates with any imported activity, including zero-point actions. Multiple records or an `x` count on the same date do not add extra days. Both counts follow your dashboard filters.
 
 Unknown activity names stay as their own categories. Activity titles do not determine categories. Malformed entries produce line-numbered warnings, so you can review text that was not imported. Exact repeats are flagged and kept by default; removal is an explicit import option because identical records can be valid. Week boundaries are Mondays, calculated in UTC.
 
@@ -48,7 +52,7 @@ npm run check
 
 The browser app itself has no runtime dependencies. `jsdom` is a development dependency used to test UI behavior without network access.
 
-Edit `src/template.html` for HTML/CSS, `src/points-core.js` for parsing and aggregation, and `src/app.js` for interactions. `npm run build` assembles these into the standalone `index.html`; `npm run check` verifies the committed file matches its sources. Tests cover parsing, counts, zero and signed points, date validation, CSV round trips, duplicate handling, UTC periods, import flows, filters, downloads, and saved reports.
+Edit `src/template.html` for HTML/CSS, `src/points-core.js` for parsing and aggregation, `src/share-card.js` for the chart photo, and `src/app.js` for interactions. `npm run build` assembles these into the standalone `index.html`; `npm run check` verifies the committed file matches its sources. Tests cover parsing, counts, zero and signed points, date validation, CSV round trips, duplicate handling, UTC periods, import flows, filters, photo previews, downloads, and saved reports.
 
 ## Hosting
 

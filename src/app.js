@@ -7,10 +7,12 @@ const dateLabel=(v,short=false)=>v?new Date(v+'T00:00:00Z').toLocaleDateString('
 const paths={logo:'<path d="M5 18 12 5l7 13M8 13h8"/>',upload:'<path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5"/>',download:'<path d="M12 4v12m-4-4 4 4 4-4M5 17v3h14v-3"/>',shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',moon:'<path d="M20 14A8 8 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',left:'<path d="M19 12H5m5-5-5 5 5 5"/>',post:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/>',event:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 5 3 2 5-4"/>',club:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/>',chart:'<path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/>',points:'<path d="m12 3 2.5 5.5 6 .8-4.4 4.2 1.1 6-5.2-3-5.2 3 1.1-6L3.5 9.3l6-.8L12 3Z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',file:'<path d="M14 2H5v20h14V7l-5-5Z"/><path d="M14 2v6h5M8 13h8m-8 4h5"/>'};
 const icon=(n,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]||paths.chart}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.dataset.icon==='logo'?24:18));
+if(globalThis.ArcBrandImage){document.querySelector('.mark').innerHTML=`<img src="${globalThis.ArcBrandImage}" alt="" width="36" height="36" style="display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover">`;const favicon=document.createElement('link');favicon.rel='icon';favicon.type='image/png';favicon.href=globalThis.ArcBrandImage;document.head.append(favicon);}
 const colors=new Map([['Posts','#7760db'],['Comments','#b7a3ed'],['Videos','#439d99'],['Reading','#85bcb2'],['Daily activity','#d1d6e7'],['Event attendance','#e6aa64'],['In-person events','#d78955'],['Event registrations','#e9c99b'],['Clubs joined','#6496c8'],['Onboarding','#96a8cd'],['Speaking','#d68ba4'],['Hackathons','#bc83ba'],['Arc Studio','#9192bb']]);
 const extraColors=['#9495aa','#b3a0bb','#a4b49d','#c6ac96'];
 function color(cat){if(!colors.has(cat))colors.set(cat,extraColors[(colors.size-13+400)%extraColors.length]);return colors.get(cat);}
 let entries=[],source=null,filtered=[],logRows=[],chartBuckets=[],metric='points',style='stacked',page=1,pending=null,demo=false,removed=0;
+let shareEntries=[],shareCard=null,shareTheme='midnight';
 const pageSize=15;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,4000);}
 function download(name,content,type){const blob=content instanceof Blob?content:new Blob([content],{type});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
@@ -54,11 +56,12 @@ function render(){
  const reversed=from&&to&&from>to;
  filtered=reversed?[]:entries.filter(e=>(!from||e.date>=from)&&(!to||e.date<=to)&&(!cat||e.category===cat));
  const s=C.summarize(filtered),all=C.summarize(entries);
+ $('share-png').disabled=!filtered.length;
  $('filter-note').textContent=reversed?'From date must be before the end date.':(from||to||cat?`${fmt(s.entryCount)} of ${fmt(all.entryCount)} entries shown`:'Showing all imported history');
  $('date-caption').textContent=s.entryCount?`${dateLabel(s.from)} – ${dateLabel(s.to)} · ${fmt(s.count)} activities${cat?' · '+cat:''}`:'No activity matches your filters.';
  const attended=countFor(s,'Event attendance','In-person events');
  $('kpis').innerHTML=kpi('Total points',s.points,`${fmt(s.count)} activities${s.deducted?' · '+fmt(s.deducted)+' pts deducted':' in this view'}`,'points',true)+kpi('Posts published',countFor(s,'Posts'),`${fmt(pointsFor(s,'Posts'))} points from posts`,'post')+kpi('Events attended',attended,`${fmt(countFor(s,'Event attendance'))} online · ${fmt(countFor(s,'In-person events'))} in person`,'event')+kpi('Clubs joined',countFor(s,'Clubs joined'),`${fmt(pointsFor(s,'Clubs joined'))} points from club joins`,'club');
- $('quick-stats').innerHTML=[['Comments',countFor(s,'Comments')],['Videos watched',countFor(s,'Videos')],['Content read',countFor(s,'Reading')],['Event registrations',countFor(s,'Event registrations')],['Days with activity',s.activeDays]].map(([label,n])=>`<div class="quick-stat"><b>${fmt(n)}</b><span>${label}</span></div>`).join('');
+ $('quick-stats').innerHTML=[['Comments',countFor(s,'Comments')],['Videos watched',countFor(s,'Videos')],['Content read',countFor(s,'Reading')],['Event registrations',countFor(s,'Event registrations')],['Daily active days',s.dailyActiveDays],['Days with activity',s.activeDays]].map(([label,n])=>`<div class="quick-stat"><b>${fmt(n)}</b><span>${label}</span></div>`).join('');
  renderNotice(all);renderBreakdown(s);drawChart();page=1;renderHistory();
 }
 function renderNotice(all){
@@ -146,7 +149,33 @@ function renderHistory(){
 $('search').oninput=()=>{page=1;renderHistory();};$('sort').onchange=()=>{page=1;renderHistory();};
 $('prev').onclick=()=>{page--;renderHistory();};$('next').onclick=()=>{page++;renderHistory();};
 $('export-csv').onclick=()=>{download('arc-activity-history.csv',C.csv(logRows),'text/csv;charset=utf-8');toast(`${fmt(logRows.length)} entries exported, with current filters and search.`);};
-$('save-chart').onclick=()=>{const svg=$('chart-svg');if(!svg)return;const clone=svg.cloneNode(true);clone.setAttribute('width',svg.viewBox.baseVal.width);clone.setAttribute('height',svg.viewBox.baseVal.height);clone.querySelectorAll('g').forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role');});download('arc-activity-chart.svg',new XMLSerializer().serializeToString(clone),'image/svg+xml;charset=utf-8');toast('Chart downloaded as an SVG image.');};
+$('save-chart').onclick=()=>$('share-png').click();
+function renderShare(){
+ if(!shareEntries.length)return null;
+ shareCard=globalThis.ArcShare.render({entries:shareEntries,headline:$('share-headline').value,handle:$('share-handle').value,theme:shareTheme,demo,filterLabel:$('category').value,period:$('period').value,metric,style});
+ $('share-preview').innerHTML=shareCard.svg;
+ $('image-size').textContent=`High-resolution ${cardSize(shareCard)} PNG. Includes the chart and totals in this view.`;
+ return shareCard;
+}
+function cardSize(card){return fmt(card.width*2)+' × '+fmt(card.height*2);}
+$('share-png').onclick=()=>{if(!filtered.length)return;shareEntries=filtered.slice();renderShare();$('share-dialog').showModal();};
+['share-headline','share-handle'].forEach(id=>$(id).oninput=renderShare);
+document.querySelectorAll('[data-share-theme]').forEach(el=>el.onclick=()=>{shareTheme=el.dataset.shareTheme;document.querySelectorAll('[data-share-theme]').forEach(b=>b.setAttribute('aria-pressed',b===el));renderShare();});
+$('download-png').onclick=async()=>{
+ const card=renderShare();if(!card)return;
+ const btn=$('download-png');btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='Preparing your PNG…';let imageURL;
+ try{
+  if(document.fonts?.ready)await document.fonts.ready;
+  imageURL=URL.createObjectURL(new Blob([card.svg],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Image could not be rendered'));img.src=imageURL;});
+  const canvas=document.createElement('canvas');canvas.width=card.width*2;canvas.height=card.height*2;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image export is unavailable');ctx.scale(2,2);ctx.drawImage(img,0,0);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!png)throw new Error('PNG could not be created');
+  download('arc-activity-chart.png',png,'image/png');toast('Your chart photo is ready.');
+ }catch{toast('The PNG could not be created. Try again in a current browser.');}
+ finally{if(imageURL)URL.revokeObjectURL(imageURL);btn.disabled=false;btn.removeAttribute('aria-busy');btn.innerHTML=icon('download')+'Download PNG';}
+};
+$('download-svg').onclick=()=>{const card=renderShare();if(card)download('arc-activity-chart.svg',card.svg,'image/svg+xml;charset=utf-8');};
 $('review').onclick=()=>{
  const all=C.summarize(entries);let content=`<section><b>${fmt(all.entryCount)} entries · ${fmt(all.count)} activities · ${fmt(all.points)} points</b><p>${esc(dateLabel(all.from))} – ${esc(dateLabel(all.to))}. Your totals reflect the imported history only.</p></section><section><b>${fmt(all.zeroPointEntries)} zero-point entries included</b><p>Registrations and awards still count as activities when they earn no points.</p></section>`;
  if(source?.duplicates?.length)content+=`<section><b>${fmt(source.duplicates.length)} possible repeat entries ${removed?'removed':'kept'}</b><p>${removed?'You chose to remove exact repeats during import.':'Some records have the same date, activity, count, title and points. They may be valid, so both are included. Re-import and select “Remove exact repeats” only if you know they are duplicates.'}</p></section>`;
@@ -155,7 +184,7 @@ $('review').onclick=()=>{
  if(source?.ignoredLines)content+=`<section><b>Copied page text</b><p>Unrelated page labels may be ignored. Every import warning is listed above.</p></section>`;
  $('review-content').innerHTML=content;$('review-dialog').showModal();
 };
-$('clear').onclick=()=>{entries=[];filtered=[];source=null;pending=null;demo=false;removed=0;$('report-seed').textContent='null';$('dashboard').hidden=true;$('welcome').hidden=false;$('clear').hidden=true;$('save-report').hidden=true;$('paste').value='';['kpis','quick-stats','chart','legend','breakdown','history-body','period-data','review-content','parse-result'].forEach(id=>$(id).replaceChildren());hideTip();window.scrollTo({top:0,behavior:'smooth'});toast('Ready for a new history.');};
+$('clear').onclick=()=>{entries=[];filtered=[];source=null;pending=null;demo=false;removed=0;shareEntries=[];shareCard=null;$('share-handle').value='';$('report-seed').textContent='null';$('dashboard').hidden=true;$('welcome').hidden=false;$('clear').hidden=true;$('save-report').hidden=true;$('paste').value='';['kpis','quick-stats','chart','legend','breakdown','history-body','period-data','review-content','parse-result','share-preview'].forEach(id=>$(id).replaceChildren());hideTip();window.scrollTo({top:0,behavior:'smooth'});toast('Ready for a new history.');};
 $('save-report').onclick=()=>{
  const doc=document.documentElement.cloneNode(true),seed=doc.querySelector('#report-seed');
  seed.textContent=JSON.stringify({entries,source,demo,removed}).replace(/</g,'\\u003c');

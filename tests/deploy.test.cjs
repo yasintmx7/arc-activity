@@ -17,6 +17,7 @@ test('Vercel config builds its static output without installing dependencies',t=
   });
 
   fs.cpSync(path.join(project,'src'),path.join(fixture,'src'),{recursive:true});
+  fs.cpSync(path.join(project,'assets'),path.join(fixture,'assets'),{recursive:true});
   fs.mkdirSync(path.join(fixture,'scripts'));
   fs.copyFileSync(path.join(project,'scripts','build.cjs'),path.join(fixture,'scripts','build.cjs'));
   fs.copyFileSync(path.join(project,'vercel.json'),path.join(fixture,'vercel.json'));
