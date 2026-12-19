@@ -19,6 +19,67 @@
 .share-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}.share-controls{display:flex;flex-direction:column;gap:16px}.share-controls textarea{height:78px;min-height:78px;font:13px/1.5 "Segoe UI",system-ui,sans-serif;resize:none}.share-controls input{width:100%;font-size:12px}.share-preview{border-radius:12px;overflow:hidden;background:#0e1323;box-shadow:0 8px 28px #0002;line-height:0}.share-preview svg{width:100%;height:auto;display:block}#share-dialog{width:min(1100px,calc(100% - 28px))}.share-theme{display:flex;gap:7px}.share-theme button{flex:1}.share-theme button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--accent)}.share-note{font-size:11px;line-height:1.6;color:var(--muted)}.pagehead-actions{display:flex;align-items:center;gap:18px}.share-controls .btn.primary{width:100%;font-size:12px}.share-controls .field label{font-size:11px}.share-controls textarea,.share-controls input{background:var(--bg)}.quick-stats{grid-template-columns:repeat(6,1fr)}
 @media(max-width:780px){.share-layout{grid-template-columns:1fr}.share-controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.share-controls .share-download{grid-column:1/-1}.share-preview-column{grid-row:1}.pagehead-actions .btn{font-size:11px;padding:9px 11px}.pagehead-actions .load-summary{display:none}}
 @media(max-width:520px){.pagehead{align-items:flex-end;gap:8px}.pagehead-actions{gap:0}.pagehead-actions .btn{min-height:34px;padding:8px;font-size:10px;gap:5px}.pagehead-actions .btn svg{width:14px}.share-controls{gap:12px}.share-layout{gap:18px}.quick-stats{grid-template-columns:repeat(3,1fr)}}
+/* Homepage styles stay inside the welcome screen. */
+#welcome{padding:30px 0 24px}
+#welcome .home-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.03fr 1fr;gap:48px;align-items:center;padding:58px 52px 62px;border:1px solid #24364e;border-radius:24px;background:#0c182b;color:#f5f7fc;box-shadow:0 16px 45px #0a18300b}
+#welcome .home-hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:750px;height:750px;right:-300px;top:-300px;border-radius:50%;background:radial-gradient(circle,#466aaa30 0,transparent 68%)}
+#welcome .home-hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;inset:auto -20px -330px 40%;height:550px;background:radial-gradient(ellipse,#499b9d1b,transparent 67%)}
+#welcome .home-copy,#welcome .home-visual{min-width:0}
+#welcome .home-eyebrow{display:flex;gap:9px;align-items:center;color:#b6c3d6;font-size:11px;line-height:1.5;letter-spacing:.45px;font-weight:550}
+#welcome .home-eyebrow>span{width:6px;height:6px;border-radius:50%;background:#89d5c5;box-shadow:0 0 0 4px #89d5c512;flex-shrink:0}
+#welcome h1{margin:23px 0 20px;font-size:64px;line-height:1.055;letter-spacing:-2.9px;font-weight:710;max-width:520px}
+#welcome h1>span{color:#acc6f8}
+#welcome .home-description{color:#b6c2d4;font-size:15px;line-height:1.85;max-width:405px}
+#welcome .home-actions{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-top:29px}
+#welcome .home-actions .btn{min-height:46px;padding:12px 17px;border-radius:10px;font-size:12px;gap:10px}
+#welcome .home-actions .primary{background:#e8eefb;color:#13223a;border-color:#e8eefb}
+#welcome .home-actions .primary:hover{background:#fff;filter:none}
+#welcome .home-actions .btn:not(.primary){background:#ffffff06;border-color:#6e85a34d;color:#d2ddeb}
+#welcome .home-actions .btn:not(.primary):hover{background:#ffffff0e;border-color:#a4b5cc80}
+#welcome .home-actions .btn:focus-visible{outline-color:#c4d6fa}
+#welcome .home-trust{display:flex;align-items:center;gap:7px;color:#8f9eb4;font-size:10px;margin-top:15px;line-height:1.7}
+#welcome .home-trust svg{width:13px;height:13px;flex-shrink:0}
+#welcome .home-steps{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:43px;padding-top:20px;border-top:1px solid #6e85a32b;color:#92a2ba;font-size:9px}
+#welcome .home-steps b{font-size:9px;color:#c4d2e7;font-weight:600;margin-right:5px}
+#welcome .home-steps i{font-style:normal;color:#43536b}
+#welcome .home-visual{position:relative;padding-bottom:36px}
+#welcome .home-demo{position:relative;border:1px solid #f0f3fc2b;border-radius:16px;background:#fcfdff;color:#26314a;padding:23px 24px 16px;box-shadow:0 28px 65px #0209184d}
+#welcome .home-demo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:600;color:#66738b}
+#welcome .home-demo-head>span:first-child{display:flex;gap:7px;align-items:center}
+#welcome .home-demo-head i{display:block;width:6px;height:6px;background:#8f96ce;border-radius:50%}
+#welcome .home-demo-badge{font-size:8px;letter-spacing:.9px;font-weight:700;color:#858da2;background:#f0f2f7;border:1px solid #e9edf5;border-radius:4px;padding:4px 6px;white-space:nowrap}
+#welcome .home-demo-total{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:23px}
+#welcome .home-demo-label{font-size:10px;color:#8c94a7}
+#welcome .home-demo-total strong{display:flex;align-items:baseline;gap:8px;font-size:46px;line-height:1.2;letter-spacing:-1.8px;font-weight:650;margin-top:4px;color:#273249}
+#welcome .home-demo-total strong>span{font-size:12px;letter-spacing:0;color:#989fb0;font-weight:500}
+#welcome .home-demo-period{font-size:9px;color:#9bA3b5;margin-bottom:8px;white-space:nowrap}
+#welcome .home-demo-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 23px}
+#welcome .home-demo-stats>div{background:#f5f7fc;border:1px solid #edf0f7;border-radius:8px;padding:12px 12px 10px}
+#welcome .home-demo-stats b{display:block;font-size:20px;line-height:1.2;letter-spacing:-.5px;color:#53608f;font-weight:650}
+#welcome .home-demo-stats span{display:block;font-size:8px;color:#8b93a8;margin-top:5px;white-space:nowrap}
+#welcome .home-chart-heading{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#9ca4b6}
+#welcome .home-chart-heading>span:first-child{font-weight:600;color:#65718b}
+#welcome .home-chart{display:block;width:100%;height:auto;color:#5e6a83;margin-top:12px;overflow:visible}
+#welcome .home-demo-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:12px;margin-top:5px;border-top:1px solid #e9edf5;color:#9ca4b6;font-size:8px}
+#welcome .home-demo-bottom>span:first-child{display:flex;align-items:center;gap:5px;color:#6f7d96}
+#welcome .home-demo-bottom i{width:5px;height:5px;background:#67b39e;border-radius:50%}
+#welcome .home-photo-note{position:absolute;bottom:0;right:19px;left:36px;display:flex;align-items:center;gap:12px;border:1px solid #334961;border-radius:11px;padding:14px 16px;background:#172b40;box-shadow:0 9px 22px #030c1b22}
+#welcome .home-photo-note>span:first-child{display:grid;place-items:center;width:32px;height:32px;background:#90c8cd14;color:#a0d5d2;border:1px solid #a0d5d21c;border-radius:8px;flex-shrink:0}
+#welcome .home-photo-note b{display:block;color:#e2edf6;font-size:10px;font-weight:600}
+#welcome .home-photo-note div>span{display:block;font-size:9px;color:#8ca3ba;margin-top:3px}
+#welcome .home-photo-arrow{margin-left:auto;color:#657f99}
+#welcome .home-photo-arrow svg{width:15px}
+#welcome .home-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:23px}
+#welcome .home-features article{display:flex;align-items:flex-start;gap:13px;padding:22px 18px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+#welcome .home-feature-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;color:var(--accent);background:var(--soft);border-radius:9px}
+#welcome .home-feature-icon svg{width:17px;height:17px}
+#welcome .home-features h2{font-size:12px;font-weight:650;letter-spacing:-.15px;line-height:1.5;margin:0 0 6px}
+#welcome .home-features p{font-size:11px;color:var(--muted);line-height:1.8;margin:0}
+@media(max-width:1100px){#welcome .home-hero{padding:42px 35px;gap:30px}#welcome h1{font-size:55px;letter-spacing:-2.4px}#welcome .home-eyebrow{font-size:10px}#welcome .home-demo{padding:21px 18px 16px}#welcome .home-description{font-size:14px}#welcome .home-steps{gap:8px;font-size:8px}#welcome .home-steps b{font-size:8px}#welcome .home-demo-stats{gap:7px}#welcome .home-demo-stats>div{padding:11px 9px}#welcome .home-features article{padding:19px 15px;gap:10px}#welcome .home-features h2{font-size:11px}}
+@media(max-width:850px){#welcome .home-hero{grid-template-columns:1fr;padding:39px 34px;gap:30px}#welcome .home-copy{max-width:590px;margin:auto;width:100%}#welcome h1{font-size:61px}#welcome .home-description{max-width:460px}#welcome .home-visual{width:100%;max-width:510px;margin:0 auto}#welcome .home-steps{margin-top:26px;font-size:10px;gap:14px}#welcome .home-steps b{font-size:9px}#welcome .home-demo{padding:24px}#welcome .home-demo-total{margin-top:19px}#welcome .home-demo-stats>div{padding:11px 14px}#welcome .home-features{gap:12px}#welcome .home-features article{display:block}#welcome .home-feature-icon{margin-bottom:11px}#welcome .home-features h2{font-size:12px}}
+@media(max-width:520px){#welcome{padding:20px 0}#welcome .home-hero{padding:30px 23px 27px;border-radius:18px;gap:27px}#welcome .home-eyebrow{font-size:9px;letter-spacing:.1px;gap:7px}#welcome h1{font-size:46px;letter-spacing:-2px;margin:20px 0 17px}#welcome .home-description{font-size:13px;line-height:1.8}#welcome .home-actions{margin-top:23px;gap:8px}#welcome .home-actions .btn{padding:12px 13px;min-height:44px;font-size:11px;gap:7px}#welcome .home-trust{font-size:8px;gap:6px;margin-top:13px}#welcome .home-steps{gap:9px;font-size:8px;margin-top:24px;padding-top:17px}#welcome .home-steps b{font-size:8px;margin-right:3px}#welcome .home-demo{padding:19px 16px 13px;border-radius:12px}#welcome .home-demo-head{font-size:10px}#welcome .home-demo-badge{font-size:7px;padding:3px 5px}#welcome .home-demo-total{margin-top:18px}#welcome .home-demo-total strong{font-size:39px}#welcome .home-demo-period{font-size:8px}#welcome .home-demo-stats{margin:15px 0 19px;gap:6px}#welcome .home-demo-stats>div{padding:10px 9px}#welcome .home-demo-stats b{font-size:18px}#welcome .home-demo-stats span{font-size:7px}#welcome .home-chart-heading{font-size:9px}#welcome .home-demo-bottom{font-size:7px;gap:5px}#welcome .home-photo-note{left:15px;right:10px;padding:12px;gap:9px;border-radius:9px}#welcome .home-photo-note b{font-size:9px}#welcome .home-photo-note div>span{font-size:8px}#welcome .home-photo-note>span:first-child{width:29px;height:29px}#welcome .home-features{grid-template-columns:1fr;gap:10px;margin-top:15px}#welcome .home-features article{display:flex;padding:16px 17px;gap:13px}#welcome .home-feature-icon{margin:0}#welcome .home-features h2{font-size:12px;margin-bottom:4px}#welcome .home-features p{font-size:10px}}
+@media(max-width:360px){#welcome .home-hero{padding:26px 19px}#welcome h1{font-size:41px}#welcome .home-actions .btn{font-size:10px;padding:12px 11px}#welcome .home-steps{gap:7px;font-size:7px}}
+
 </style>
 </head>
 <body>
@@ -28,9 +89,43 @@
   <div class="header-actions"><span class="privacy"><span data-icon="shield"></span>Private. Right in your browser.</span><button class="btn icon" id="theme" aria-label="Switch to dark theme" title="Switch theme"><span data-icon="moon"></span></button><button class="btn primary" data-action="import"><span data-icon="upload"></span>Import history</button></div>
  </header>
  <main>
-  <section id="welcome">
-   <div class="welcome panel"><div><div class="eyebrow muted">Every point, explained</div><h1>Your community activity.<br><span>A little clearer.</span></h1><p>See how many posts you shared, events you attended, and points you earned. Just paste your Arc points history.</p><div class="inline"><button class="btn primary" data-action="import"><span data-icon="upload"></span>Paste your history</button><button class="btn" id="demo">Try a demo<span data-icon="arrow"></span></button></div><p class="small">No sign-in. No uploads. Works offline, too.</p></div><div class="preview" aria-hidden="true"><div class="preview-label"><span>A clearer picture</span><span>Illustration</span></div><div class="preview-title">Your progress<span style="color:var(--accent)">.</span></div><div class="preview-bars"><i style="height:25%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:78%"></i><i style="height:93%"></i></div><div class="preview-foot"><span>Posts & comments</span><span>Events & clubs</span><span>All your points</span></div></div></div>
-   <div class="empty-features"><div class="feature"><div class="feature-icon" data-icon="post"></div><div><h3>Counts and points, together</h3><p>Your posts, comments, videos and reading — with a clear total for each.</p></div></div><div class="feature"><div class="feature-icon" data-icon="event"></div><div><h3>Events that make sense</h3><p>Registrations and attendance stay separate. Zero-point actions count, too.</p></div></div><div class="feature"><div class="feature-icon" data-icon="chart"></div><div><h3>A view for any time</h3><p>Explore by month, week or day. Filter, search and download your results.</p></div></div></div>
+  <section id="welcome" aria-label="Welcome to Arc Activity">
+   <div class="home-hero">
+    <div class="home-copy">
+     <div class="home-eyebrow"><span></span> A clearer picture of your contribution</div>
+     <h1>Your Arc story.<br><span>Made visible.</span></h1>
+     <p class="home-description">Your posts, conversations, events and active days, brought together in one clear dashboard.</p>
+     <div class="home-actions">
+      <button class="btn primary" data-action="import">Paste your history <span data-icon="arrow"></span></button>
+      <button class="btn" id="demo"><span data-icon="chart"></span> Try a demo</button>
+     </div>
+     <div class="home-trust"><span data-icon="shield"></span><span>No sign-in. Nothing uploaded. Just your progress.</span></div>
+     <div class="home-steps" aria-label="How it works">
+      <span><b>01</b> Copy your history</span><i aria-hidden="true">/</i><span><b>02</b> Paste it here</span><i aria-hidden="true">/</i><span><b>03</b> See the full picture</span>
+     </div>
+    </div>
+    <div class="home-visual">
+     <div class="home-demo" aria-label="Illustrative dashboard using fictional demo data">
+      <div class="home-demo-head"><span><i></i> Activity overview</span><span class="home-demo-badge">DEMO DATA</span></div>
+      <div class="home-demo-total"><div><span class="home-demo-label">Total points</span><strong>455<span>pts</span></strong></div><span class="home-demo-period">Oct – Dec 2026</span></div>
+      <div class="home-demo-stats"><div><b>12</b><span>Posts shared</span></div><div><b>30</b><span>Replies made</span></div><div><b>15</b><span>Daily active days</span></div></div>
+      <div class="home-chart-heading"><span>Points over time</span><span>94 activities</span></div>
+      <svg class="home-chart" viewBox="0 0 440 192" role="img" aria-labelledby="home-chart-title home-chart-desc">
+       <title id="home-chart-title">Example points by month</title><desc id="home-chart-desc">Fictional demo data: October 165 points, November 145 points, December 145 points.</desc>
+       <defs><linearGradient id="home-bar-one" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b6b5ff"/><stop offset="1" stop-color="#7678e9"/></linearGradient><linearGradient id="home-bar-two" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b7dfef"/><stop offset="1" stop-color="#7fb7d4"/></linearGradient><linearGradient id="home-bar-three" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#98dbc9"/><stop offset="1" stop-color="#4baf99"/></linearGradient></defs>
+       <g stroke="currentColor" stroke-opacity=".1"><path d="M12 46H428M12 99H428" stroke-dasharray="3 6"/><path d="M12 155H428"/></g>
+       <g font-family="Segoe UI,system-ui,sans-serif" text-anchor="middle"><rect x="47" y="37" width="72" height="118" rx="7" fill="url(#home-bar-one)"/><rect x="184" y="51" width="72" height="104" rx="7" fill="url(#home-bar-two)"/><rect x="321" y="51" width="72" height="104" rx="7" fill="url(#home-bar-three)"/><g fill="currentColor" font-size="12" font-weight="650"><text x="83" y="25">165</text><text x="220" y="39">145</text><text x="357" y="39">145</text></g><g fill="currentColor" fill-opacity=".58" font-size="11"><text x="83" y="181">October</text><text x="220" y="181">November</text><text x="357" y="181">December</text></g></g>
+      </svg>
+      <div class="home-demo-bottom"><span><i></i> Every activity counts.</span><span>Even the zero-point ones.</span></div>
+     </div>
+     <div class="home-photo-note"><span data-icon="download"></span><div><b>A chart worth sharing.</b><span>Beautiful PNGs, ready when you are.</span></div><span class="home-photo-arrow" data-icon="arrow"></span></div>
+    </div>
+   </div>
+   <div class="home-features">
+    <article><div class="home-feature-icon" data-icon="post"></div><div><h2>Every contribution, counted.</h2><p>Posts, replies, videos and reading. Clear counts, with the points beside them.</p></div></article>
+    <article><div class="home-feature-icon" data-icon="event"></div><div><h2>The details stay clear.</h2><p>Event signups, attendance and clubs stay separate. Active days are counted once.</p></div></article>
+    <article><div class="home-feature-icon" data-icon="chart"></div><div><h2>See it. Save it. Share it.</h2><p>Explore your history by month, week or day. Turn your charts into a polished photo.</p></div></article>
+   </div>
   </section>
   <div class="dashboard" id="dashboard" hidden>
    <section class="pagehead"><div><div class="inline" style="gap:10px;margin-bottom:8px"><div class="eyebrow muted">Your overview</div><span id="demo-badge" class="badge demo" hidden>Demo data</span></div><h1>Your activity, at a glance.</h1><p class="muted" id="date-caption"></p></div><div class="pagehead-actions"><div class="load-summary" id="load-summary"></div><button class="btn primary" id="share-png"><span data-icon="download"></span>Save chart photo</button></div></section>
